@@ -527,6 +527,74 @@ function setStudents_(u, p) {
 }
 
 
+/* ------------------------------------------------------------------ مخزن البيانات (للنائب الأكاديمي فقط)
+   تقرأ الإدارة ملف Excel أو CSV في متصفحها، وتُرسل الصفوف إلى هنا مباشرة. dry=true: معاينة بلا حفظ.
+   الحفظ بالدمج فقط: تُضاف الجديدات، وتُحدَّث بيانات التواصل للموجودات، ولا يُحذف أي صف،
+   ولا يتغيّر اسم أو شعبة أو قسم موجود، ولا تُمسّ ورقة «المستخدمون» (الأرقام السرية). */
+function dataStore_(u, p) {
+  if (!isVP_(u)) fail_('مخزن البيانات للنائب الأكاديمي فقط');
+  const L = (Array.isArray(p.rows) ? p.rows : []).slice(0, 6000); if (!L.length) fail_('لا توجد صفوف مقروءة في الملف');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (p.kind === 'stu') return storeStu_(u, L, !!p.dry);
+    if (p.kind === 'staff') return storeStaff_(u, L, !!p.dry);
+    fail_('نوع غير معروف');
+  } finally { lock.releaseLock(); }
+}
+function dsStr_(v, n) { return String(v == null ? '' : v).trim().slice(0, n || 200); }
+function storeStu_(u, L, dry) {
+  const NM = 'أرقام أولياء الأمور'; let sh = ss_().getSheetByName(NM);
+  if (!sh) { if (dry) sh = null; else { sh = ss_().insertSheet(NM); sh.getRange(1, 1, 1, 4).setValues([['الشعبة', 'اسم الطالبة', 'هاتف ولي الأمر', 'صلة القرابة']]); } }
+  const v = sh ? sh.getDataRange().getValues() : [['', '', '', '']]; const sec = x => x instanceof Date ? (x.getMonth() + 1) + '-' + x.getDate() : String(x).trim();
+  const byNS = {}, byN = {};
+  v.forEach((r, i) => { if (!i || !r[1]) return; const k = normAr_(r[1]); byNS[k + '|' + sec(r[0])] = i; byN[k] = byN[k] === undefined ? i : -1; });
+  const seen = {}, add = [], CD = v.map(r => [r[2], r[3]]), chg = {}; let same = 0, moved = 0, bad = 0; const sample = [];
+  L.forEach(x => {
+    const n = dsStr_(x.n, 120), s = dsStr_(x.s, 10), ph = dsStr_(x.ph, 40), rel = dsStr_(x.rel, 40);
+    if (!n || !/^1[0-2]-\d+$/.test(s)) { bad++; return; }
+    const k = normAr_(n); if (seen[k + '|' + s]) return; seen[k + '|' + s] = 1;
+    let i = byNS[k + '|' + s]; let mv = false; if (i === undefined && byN[k] >= 0) { i = byN[k]; mv = true; }
+    let act;
+    if (i === undefined) { add.push([s, n, ph, rel]); act = 'جديدة'; }
+    else { let c = false; if (ph && ph !== String(CD[i][0]).trim()) { CD[i][0] = ph; c = true; } if (rel && rel !== String(CD[i][1]).trim()) { CD[i][1] = rel; c = true; }
+      if (c) { chg[i] = 1; act = 'تحديث التواصل'; } else { same++; act = 'بلا تغيير'; } if (mv) moved++; }
+    if (sample.length < 8) sample.push({ n: n, s: s, ph: ph, a: act });
+  });
+  const upd = Object.keys(chg).length;
+  const res = { total: add.length + upd + same, add: add.length, upd: upd, same: same, moved: moved, bad: bad, sample: sample };
+  if (dry) return res;
+  if (upd) { const idx = Object.keys(chg).map(Number).sort((a, b) => a - b), lo = idx[0], hi = idx[idx.length - 1];
+    sh.getRange(lo + 1, 3, hi - lo + 1, 2).setValues(CD.slice(lo, hi + 1)); }
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 4).setNumberFormat('@').setValues(add);
+  log_(u, 'مخزن البيانات — سجل القيد', '', add.length + ' جديدة، ' + upd + ' تحديث تواصل');
+  res.saved = true; return res;
+}
+function storeStaff_(u, L, dry) {
+  const t = rows_(SH.teachers), v = t.rows; const byF = {}, byS = {};
+  v.forEach((r, i) => { if (r[2]) { const k = normAr_(r[2]); byF[k] = byF[k] === undefined ? i : -1; } if (r[1]) { const k = normAr_(r[1]); byS[k] = byS[k] === undefined ? i : -1; } });
+  const H = v.map(r => [r[7]]), chg = {}, add = [], seen = {}, shortUsed = {}; let same = 0, bad = 0; const sample = [];
+  v.forEach(r => { if (r[1]) shortUsed[normAr_(r[1])] = 1; });
+  L.forEach(x => {
+    const n = dsStr_(x.n, 120), em = dsStr_(x.em, 120), dp = dsStr_(x.dp, 60), job = dsStr_(x.job, 60);
+    if (!n) { bad++; return; } const k = normAr_(n); if (seen[k]) return; seen[k] = 1;
+    let i = byF[k] >= 0 ? byF[k] : byS[k] >= 0 ? byS[k] : undefined; let act;
+    if (i === undefined) {
+      const w = n.split(/\s+/); let sn = w.length > 2 ? w[0] + ' ' + w[w.length - 1] : n; if (shortUsed[normAr_(sn)]) sn = n; shortUsed[normAr_(sn)] = 1;
+      add.push([dp, sn, n, job, '', '', '', /@/.test(em) ? em : '', 'لا']); act = 'جديدة (غير مفعّلة)';
+    } else if (/@/.test(em) && em.toLowerCase() !== String(H[i][0]).trim().toLowerCase()) { H[i][0] = em; chg[i] = 1; act = 'تحديث البريد'; }
+    else { same++; act = 'بلا تغيير'; }
+    if (sample.length < 8) sample.push({ n: n, s: dp, ph: em, a: act });
+  });
+  const upd = Object.keys(chg).length;
+  const res = { total: add.length + upd + same, add: add.length, upd: upd, same: same, moved: 0, bad: bad, sample: sample };
+  if (dry) return res;
+  if (upd) { const idx = Object.keys(chg).map(Number).sort((a, b) => a - b), lo = idx[0], hi = idx[idx.length - 1];
+    t.sh.getRange(lo + 2, 8, hi - lo + 1, 1).setValues(H.slice(lo, hi + 1)); }
+  if (add.length) t.sh.getRange(t.sh.getLastRow() + 1, 1, add.length, 9).setValues(add);
+  log_(u, 'مخزن البيانات — بيانات الموظفات', '', add.length + ' جديدة (غير مفعّلة)، ' + upd + ' تحديث بريد');
+  res.saved = true; return res;
+}
+
 /* ------------------------------------------------------------------ دخول «سبع سنابل» بالرقم السري نفسه */
 // يتحقق من الرقم السري هنا، ثم يصدر مفتاح دخول مؤقتاً (ساعة) لقاعدة بيانات سبع سنابل (Firebase).
 // يحتاج خاصية سكربت باسم FB_SA فيها محتوى ملف مفتاح حساب الخدمة من Firebase.
@@ -573,7 +641,7 @@ function sabAccess_() {
 function cacheGetBig_(key) { try { const c = CacheService.getScriptCache(); const n = c.get(key + 'N'); if (n == null) return null; const P = c.getAll([...Array(+n).keys()].map(i => key + i)); return JSON.parse([...Array(+n).keys()].map(i => P[key + i] || '').join('')); } catch (e) { return null; } }
 function cachePutBig_(key, arr, sec) { try { if (!arr || !arr.length) return; const s = JSON.stringify(arr), k = Math.ceil(s.length / 90000); if (k > 80) return; const parts = {}; for (let i = 0; i < k; i++) parts[key + i] = s.slice(i * 90000, (i + 1) * 90000); const c = CacheService.getScriptCache(); c.putAll(parts, sec); c.put(key + 'N', String(k), sec); } catch (e) {} }
 const isoD_ = v => { v = String(v || ''); let m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0]; m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); return v.slice(0, 10); };
-const SERVER_V = 12;   // رقم نسخة الخادم: تعرضه المنصة للنائب الأكاديمي لتعرف هل نُشر الكود الأخير
+const SERVER_V = 13;   // رقم نسخة الخادم: تعرضه المنصة للنائب الأكاديمي لتعرف هل نُشر الكود الأخير
 function sabErr_(m) { try { CacheService.getScriptCache().put('sabErr', String(m).slice(0, 300) + ' — ' + now_(), 21600); } catch (e) {} }
 /* إجراءات المعلمات في سبع سنابل ← الميزان.
    لتخفيف القراءات (حد Firebase المجاني 50 ألف قراءة يوميًا): تُحفظ نسخة مما جُلب في ورقة «مخزن سبع سنابل»،
@@ -854,6 +922,7 @@ function route_(req) {
     case 'vpFeedback': return vpFeedback_(u, req);
     case 'upload': return upload_(u, req);
     case 'setStudents': return setStudents_(u, req);
+    case 'dataStore': return dataStore_(u, req);   // مخزن البيانات: سجل القيد وبيانات الموظفات (دمج فقط)
     case 'myStudents': return { students: myStudents_(u) };
     case 'ana': { if (u.role === 'teacher') fail_('غير مصرّح'); return { t: sabAna_() }; }   // نتائج التحليل (تحصيل الشعب) لاستمارة الحضور الصفي
     case 'sabRefresh': CacheService.getScriptCache().removeAll(['sabPA6N', 'sabRQ1', 'sabAdmN']); return { done: 1 };   // زر «تحديث ومزامنة»: يجلب إجراءات سبع سنابل فورًا
