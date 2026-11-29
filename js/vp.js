@@ -80,7 +80,7 @@ async function sendForm({ to, name, subject, what, inner, file }) {
   const ok = await new Promise(res => {
     const m = document.createElement('div'); m.className = 'modal';
     m.innerHTML = `<div class="box" style="max-width:900px;width:96vw;max-height:92vh;overflow:auto"><h3>معاينة قبل الإرسال</h3>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:6px">إلى: <b dir="ltr">${esc(to)}</b> · نسخة إلى: <b dir="ltr">s.al-rumaihi0105@education.qa</b> · الموضوع: <b>${esc(subject)}</b> · المرفق: <b>${esc(file)}.pdf</b></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px">إلى: <b dir="ltr">${esc(to)}</b> · الموضوع: <b>${esc(subject)}</b> · المرفق: <b>${esc(file)}.pdf</b></div>
       <div style="border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:#fff">${body}</div>
       <details style="margin-top:10px" open><summary style="cursor:pointer;color:var(--tiffany-d)">الاستمارة المرفقة</summary><style>${FORM_CSS}</style><div style="border:1px solid var(--line);margin-top:6px;zoom:.8">${paperWrap(inner.replace(/\{\{SIG\}\}/g, sig ? `<img src="${sig}" alt="">` : ''), imgs)}</div></details>
       <div class="row" style="margin-top:12px"><button class="btn tf" id="sOk">إرسال الآن</button><button class="btn sec" id="sNo">إلغاء</button></div></div>`;

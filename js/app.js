@@ -172,7 +172,7 @@ function navHTML() {
         : `<div class="grp">خطتي</div>${it('a_vplan', 'خطتي الإجرائية — تحسين تعلم الطلبة', 'doc')}<div class="grp">حضوري الصفي</div>${it('a_vpvisit', 'حضور النائب الأكاديمي', 'scale')}${it('a_supv', 'توصيات التوجيه التربوي', 'doc')}${it('a_visits', 'خطة زيارات المعلمات', 'cal')}${it('a_cvisits', 'زيارات المنسقات وملاحظاتي', 'doc')}${it('p_visit', 'حضور مديرة المدرسة (اطلاع)', 'scale')}`}
       <div class="grp">المعلمات</div>${it('a_tacts', 'مبادرات المعلمات وأنشطتهن', 'star')}${it('a_trep', 'تقارير أعمال المعلمات', 'doc')}
       <div class="grp">متابعة الملفات</div>${it('a_cfiles', 'ملفات المنسقات', 'doc')}${it('a_afiles', 'ملفات الإدارية الأكاديمية', 'user')}
-      ${PR ? '' : `<div class="grp">الإعدادات</div>${it('a_accounts', 'الحسابات والأرقام السرية', 'user')}${it('a_dstore', '🔐 مخزن البيانات', 'doc')}`}`;
+      ${PR ? '' : `<div class="grp">الإعدادات</div>${it('a_accounts', 'الحسابات والأرقام السرية', 'user')}${it('a_dstore', '🗄 مخزن البيانات', 'doc')}`}`;
   }
   let h = `<a class="it ${S.view === 'home' ? 'on' : ''}" data-v="home">${ICON.home}<span>الرئيسية</span></a>`;
   GROUPS.forEach(g => {
