@@ -88,7 +88,7 @@ async function sendForm({ to, name, subject, what, inner, file }) {
     $('#sOk', m).onclick = () => { m.remove(); res(true); }; $('#sNo', m).onclick = () => { m.remove(); res(false); };
   });
   if (!ok) return false;
-  const html = docHTML(inner, imgs, file);
+  const html = docHTML(inner.replace(/\{\{SIG\}\}/g, sig ? `<img src="${sig}" alt="">` : ''), imgs, file);
   await call('sendForm', { to, subject, html, body, file });
   toast('تم الإرسال إلى ' + to + ' ✓'); return true;
 }
@@ -265,7 +265,7 @@ function visitInner(r) {
     return `<tr>${first ? `<td class="dm" rowspan="${n}">${esc(x.d)}</td>` : ''}<td style="font-size:10px">${esc(x.c)}</td>${F.scale.map((_, k) => `<td class="c">${ratingCell(d.rt && d.rt[i] === k)}</td>`).join('')}<td class="j" style="font-size:9.5px">${(d.rs || {})[i] ? `<span style="color:#17734A">✓ ${esc(d.rs[i])}</span>${(d.rc || {})[i] ? '<br>' : ''}` : ''}${esc((d.rc || {})[i] || '')}</td></tr>`; }).join('')}</table>
   <div class="gen"><div class="h">ملاحظات وتوصيات عامّة</div><div class="b">${esc((d.pre || '').replace(/للأستاذة\s+(\.\.\.\s*)?على/, `للأستاذة ${d.t} على`))}${esc((d.fu || []).length ? `\n\n${fuHead(d)}:\n` + d.fu.map(x => `• ${cleanEnd(x.r)}: ${x.st}${x.note ? ' — ' + cleanEnd(x.note) : ''}.`).join('\n') : '')}${(d.st || []).length ? '\n\nنقاط القوة:\n' + d.st.map(x => '• ' + cleanEnd(x) + '.').join('\n') : ''}${(d.im || []).length ? '\n\nنقاط تحتاج إلى تحسين:\n' + d.im.map(x => '• ' + cleanEnd(x) + '.').join('\n') : ''}</div></div>
   ${typeof cvWsPrint === 'function' ? cvWsPrint(d) : ''}
-  <table class="sg"><tr><td>توقيع المعلم<br>أ. ${esc(d.t)}</td><td>${r.item === 'PRV' ? 'توقيع ' + esc(d.byT || 'مديرة المدرسة') + '<br>أ. ' + esc(d.by || PR_NAME) : 'توقيع نائب المدير للشؤون الأكاديمية<br>أ. ' + VP_NAME}</td></tr></table>`;
+  <table class="sg"><tr><td>توقيع المعلم<br>أ. ${esc(d.t)}</td><td>${r.item === 'PRV' ? 'توقيع ' + esc(d.byT || 'مديرة المدرسة') + '<br>أ. ' + esc(d.by || PR_NAME) : 'توقيع نائب المدير للشؤون الأكاديمية<br><span class="vpn">أ. ' + VP_NAME + '{{SIG}}</span>'}</td></tr></table>`;
 }
 async function previewVisit(el, r) {
   await showPaper(el, 'استمارة الإشراف — ' + r.d.t, visitInner(r), '<button class="btn tf" id="pSend">إرسال للمعلمة</button>');
