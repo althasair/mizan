@@ -444,7 +444,7 @@ function buildReport(ctx) {
     /* المسابقات والمشاركات الخارجية التي سجّلتها المعلمات لطالباتهن (تبقى أيضاً في «الإنجازات والمشاركات») */
     { const AHx = AH.filter(r => r.d && !/مستوى المدرسة/.test(r.d.lvl || '') && !/^قسم\s|^المدرسة$/.test(String(r.d.ent || '').trim()) && !TAx.some(x => x.d.t === r.d.t && String(x.date).slice(0, 10) === String(r.date).slice(0, 10)));
       if (AHx.length) { const by = {}; AHx.forEach(r => (by[r.d.t] = by[r.d.t] || []).push(r));
-        const stuTx = v => { const x = String(v || '').trim(); if (!x || x === '0') return ''; const m = x.match(/^(\d+)/); return m ? ` بمشاركة (${+m[1]}) طالبات` : ` بمشاركة الطالبات: ${x}`; };
+        const stuTx = v => { const x = String(v || '').trim(); if (!x || x === '0') return ''; const m = x.match(/^(\d+)/); if (m) return ` بمشاركة (${+m[1]}) طالبات`; const k = x.split(/[،,\-–—\/]|\s+و(?=\S)/).map(y => y.trim()).filter(Boolean).length; return ` بمشاركة (${k}) ${k === 1 ? 'طالبة' : k === 2 ? 'طالبتين' : 'طالبات'}`; };
         const resTx = v => { const x = String(v || '').trim(); return x && x !== '0' ? `، النتيجة: ${x}` : ''; };
         T.ac_xlines = (T.ac_xlines || []).concat(Object.entries(by).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'ar')).map(([t, L]) => ({ st: Math.min(L.length, 3), tx: `أ. ${t} (${L.length}): ` + L.map(r => `«${nz(r.d.name)}»` + ([r.d.ent, r.d.lvl].filter(Boolean).length ? ` (${[r.d.ent, r.d.lvl].filter(Boolean).join('، ')})` : '') + stuTx(r.d.stu) + resTx(r.d.res) + dateTxt(r.date)).join('؛ ') + '.' }))); } }
     const hdr = (k, L, tx) => { if (L && L.length && /^لم /.test(T[k] || '')) T[k] = tx(L.reduce((a, x) => a + (+(String(x.tx).match(/\((\d+)\)/) || [0, 1])[1]), 0)); };
@@ -491,6 +491,11 @@ function buildReport(ctx) {
     }
     return { txt: parts.length ? 'تحققت من خلال: ' + parts.join('، ') + '.' : 'لم تُسجَّل إجراءات مرتبطة بهذه الأولوية خلال الفترة.', n };
   });
+
+  /* التقرير الشهري بالأعداد فقط: لا تُذكر أسماء الطالبات (قوائم الغائبات والحاضرات والمشاركات تُستبدل بعددها) */
+  { const cnt = lst => { const k = String(lst).split(/[،,]|\s+و(?=\S)/).map(y => y.trim()).filter(Boolean).length; return `(${k}) ${k === 1 ? 'طالبة' : k === 2 ? 'طالبتان' : 'طالبات'}`; };
+    const clean = v => typeof v !== 'string' ? v : v.replace(/(الغائبات|الحاضرات|الطالبات المشاركات|أسماء الطالبات)\s*:\s*([^—؛()\n.]+)/g, (m0, a, b) => `${a}: ${cnt(b)} `).replace(/ {2,}/g, ' ').replace(/ ([،؛.)])/g, '$1');
+    Object.keys(T).forEach(k => { const v = T[k]; if (typeof v === 'string') T[k] = clean(v); else if (Array.isArray(v)) T[k] = v.map(x => typeof x === 'string' ? clean(x) : x && x.tx ? Object.assign(x, { tx: clean(x.tx) }) : x); else if (v && typeof v === 'object' && v.pre) v.pre = clean(v.pre); }); }
 
   /* ملاحظات المنسقة على البنود */
   const isEmpty = x => typeof x === 'string' && /^(لم |لا توجد)/.test(x);
