@@ -173,7 +173,7 @@ function buildReport(ctx) {
       .sort((a, b) => String(a.date).localeCompare(String(b.date))).filter(r => { const k = [r.d.t, String(r.date).slice(0, 10)].join('|'); return seen.has(k) ? false : seen.add(k); });
     if (prevSup.length) { const tx = 'وفي متابعة توصيات زيارات الموجه التربوي السابقة: ' + prevSup.map(r => SEC.OV.tx(d(r)) + (!r.d.mech && !r.d.fud ? ' (لم تُسجَّل متابعة المنسقة بعد)' : '')).join('؛ ') + '.';
       T.ov_sup = /^لا توجد/.test(T.ov_sup) ? tx.replace(/^وفي /, 'في ') : T.ov_sup + ' ' + tx; } }
-  const PV = Rp('PV'); const pvMet = PV.filter(r => d(r).yes === 'نعم').length;
+  const PV = Rp('PV'); const pvMet = PV.filter(r => d(r).yes === 'نعم').length; let pvT = 0;   // الزيارات التبادلية التي سجّلتها المعلمات بأنفسهن
   T.ov_peer = PV.length ? `نفّذت معلمات القسم (${PV.length}) من الزيارات التبادلية` + (PV.some(r => d(r).yes) ? `، لبّى (${pvMet}) منها احتياج المعلمة` : '') + ': ' + PV.map(r => SEC.PV.tx(d(r))).join('؛ ') + '.' : 'لم تُسجَّل زيارات تبادلية خلال الفترة.';
 
   /* الحضور الصفي للمنسقة */
@@ -331,7 +331,7 @@ function buildReport(ctx) {
     const nz = s => String(s || '').replace(/\s+/g, ' ').trim();
     const dateTxt = d0 => d0 ? ` (${dm(d0)})` : '';
     // الزيارات التبادلية التي سجّلتها معلمات القسم
-    const PVt = mineD('TPV');
+    const PVt = mineD('TPV'); pvT = PVt.length;
     if (PVt.length && !Rp('PV').length) { const nT = uniq(PVt.map(r => r.d.t)).length;
       T.ov_peer = `نفّذت معلمات القسم (${PVt.length}) من الزيارات التبادلية خلال الفترة، بمشاركة (${nT}) ${nT === 1 ? 'معلمة' : 'معلمات'}، وفق التفصيل الآتي:`; }
     // تُعرض في جدول داخل خانة «الزملاء (الزيارات التبادلية)»
@@ -518,7 +518,7 @@ function buildReport(ctx) {
     visits: vN, visitedPct: NT ? vK / NT : 0, perTeacher: NT ? vN / NT : 0,
     planPct: planN ? planDone / planN : null, att: att, extPct: NM ? exK / NM : 0,
     meetings: nMT(MT), activities: AC.length, parents: PA.length, achievements: A1.length, participations: A2.length,
-    peer: PV.length, peerMet: pvMet, elearn: T.el_n, challenges: CH.length, records: ctx.recs.filter(r => r.dept === dept && !/^SB[AC]$/.test(r.item) && inP(r.date || SEC.WS.when(r.d), P)).length,
+    peer: PV.length || pvT, peerMet: pvMet, elearn: T.el_n, challenges: CH.length, records: ctx.recs.filter(r => r.dept === dept && !/^SB[AC]$/.test(r.item) && inP(r.date || SEC.WS.when(r.d), P)).length,
     commonRecs: T.common.length, cpActions: T.common.length - T.commonOpen.length, commonOpen: T.commonOpen.length, subCover: T.sb_n || SBC.length, subAbs: SBA.length,
   };
   return { dept, P, coord, NT, teachers, T, rows, K };

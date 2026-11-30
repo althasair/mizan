@@ -24,6 +24,8 @@ const DS_KINDS = {
       ['job', 'الوظيفة', 0, h => /الوظيف|المسمي|المهنه|الصفه/.test(h)],
       ['em', 'البريد الإلكتروني', 0, h => /بريد|email|e-mail|mail|ايميل/i.test(h)]] }
 };
+/* سطور ليست أسماء (مجاميع، عناوين مكررة، ملاحظات) لا تُرفع أبدًا */
+const dsJunk = n => /[0-9٠-٩■:•]/.test(n) || /^(عدد|اسم الم|الاسم$|المادة$|القسم$|م$|ملاحظ|المجموع|الإجمالي)/.test(n.trim()) || n.trim().split(/\s+/).length < 2;
 const dsNorm = s => String(s == null ? '' : s).replace(/[ً-ٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
 function dsXLSX() {
   if (window.XLSX) return Promise.resolve();
@@ -60,8 +62,8 @@ function dsRows(B, kind) {
     const col = k => B.map[k] >= 0 ? sh.head.indexOf(B.head[B.map[k]]) : -1;
     const ix = {}; DS_KINDS[kind].F.forEach(([k]) => ix[k] = col(k));
     sh.rows.forEach(r => { const val = k => ix[k] >= 0 ? String(r[ix[k]] == null ? '' : r[ix[k]]).trim() : '';
-      if (kind === 'stu') { const n = val('n'); if (n && !/^\d+$/.test(n)) out.push({ n, s: dsSec(val('sec'), val('gr')), id: val('id').replace(/\.0+$/, ''), ph: val('ph'), rel: val('rel'), pname: val('pname'), sph: val('sph'), nat: val('nat') }); }
-      else { const n = val('n'); if (n && !/^\d+$/.test(n)) out.push({ n, dp: val('dp'), job: val('job'), em: val('em') }); } });
+      if (kind === 'stu') { const n = val('n'); if (n && !dsJunk(n)) out.push({ n, s: dsSec(val('sec'), val('gr')), id: val('id').replace(/\.0+$/, ''), ph: val('ph'), rel: val('rel'), pname: val('pname'), sph: val('sph'), nat: val('nat') }); }
+      else { const n = val('n'); if (n && !dsJunk(n)) out.push({ n, dp: val('dp'), job: val('job'), em: val('em') }); } });
   });
   return out;
 }

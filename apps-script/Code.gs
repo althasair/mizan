@@ -547,6 +547,7 @@ function dataStore_(u, p) {
     return r;
   } finally { lock.releaseLock(); }
 }
+function dsJunk_(n) { return /[0-9٠-٩■:•]/.test(n) || /^(عدد|اسم الم|الاسم$|المادة$|القسم$|م$|ملاحظ|المجموع|الإجمالي)/.test(String(n).trim()) || String(n).trim().split(/\s+/).length < 2; }   // مجاميع وعناوين وملاحظات لا تُرفع
 function dsStr_(v, n) { return String(v == null ? '' : v).trim().slice(0, n || 200); }
 function dsSec_(x) { return x instanceof Date ? (x.getMonth() + 1) + '-' + x.getDate() : String(x).trim(); }
 function dsLog_(u, kind, file, n, r) {
@@ -581,7 +582,7 @@ function storeStu_(u, L, dry) {
   L.forEach(x => {
     const n = dsStr_(x.n, 120), s = dsStr_(x.s, 10), id = dsStr_(x.id, 20).replace(/\.0+$/, '');
     const f = { ph: dsStr_(x.ph, 40), rel: dsStr_(x.rel, 40), nat: dsStr_(x.nat, 40), pname: dsStr_(x.pname, 120), sph: dsStr_(x.sph, 40) };
-    if (!n || !/^1[0-2]-\d+$/.test(s)) { bad++; return; }
+    if (!n || dsJunk_(n) || !/^1[0-2]-\d+$/.test(s)) { bad++; return; }
     const key = id.length > 5 ? '#' + id : normAr_(n) + '|' + s; if (seen[key]) return; seen[key] = 1;
     const k = normAr_(n); let i = id.length > 5 ? byId[id] : undefined;
     if (i === undefined) i = byNS[k + '|' + s]; if (i === undefined && byN[k] >= 0) i = byN[k];
@@ -614,7 +615,7 @@ function storeStaff_(u, L, dry) {
   v.forEach(r => { if (r[1]) shortUsed[normAr_(r[1])] = 1; });
   L.forEach(x => {
     const n = dsStr_(x.n, 120), em = dsStr_(x.em, 120), dp = dsStr_(x.dp, 60), job = dsStr_(x.job, 60);
-    if (!n) { bad++; return; } const k = normAr_(n); if (seen[k]) return; seen[k] = 1;
+    if (!n || dsJunk_(n)) { bad++; return; } const k = normAr_(n); if (seen[k]) return; seen[k] = 1;
     const i = byF[k] >= 0 ? byF[k] : byS[k] >= 0 ? byS[k] : undefined;
     if (i === undefined) {
       const w = n.split(/\s+/); let sn = w.length > 2 ? w[0] + ' ' + w[w.length - 1] : n; if (shortUsed[normAr_(sn)]) sn = n; shortUsed[normAr_(sn)] = 1;
@@ -688,7 +689,7 @@ function sabAccess_() {
 function cacheGetBig_(key) { try { const c = CacheService.getScriptCache(); const n = c.get(key + 'N'); if (n == null) return null; const P = c.getAll([...Array(+n).keys()].map(i => key + i)); return JSON.parse([...Array(+n).keys()].map(i => P[key + i] || '').join('')); } catch (e) { return null; } }
 function cachePutBig_(key, arr, sec) { try { if (!arr || !arr.length) return; const s = JSON.stringify(arr), k = Math.ceil(s.length / 90000); if (k > 80) return; const parts = {}; for (let i = 0; i < k; i++) parts[key + i] = s.slice(i * 90000, (i + 1) * 90000); const c = CacheService.getScriptCache(); c.putAll(parts, sec); c.put(key + 'N', String(k), sec); } catch (e) {} }
 const isoD_ = v => { v = String(v || ''); let m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0]; m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); return v.slice(0, 10); };
-const SERVER_V = 14;   // رقم نسخة الخادم: تعرضه المنصة للنائب الأكاديمي لتعرف هل نُشر الكود الأخير
+const SERVER_V = 15;   // رقم نسخة الخادم: تعرضه المنصة للنائب الأكاديمي لتعرف هل نُشر الكود الأخير
 function sabErr_(m) { try { CacheService.getScriptCache().put('sabErr', String(m).slice(0, 300) + ' — ' + now_(), 21600); } catch (e) {} }
 /* إجراءات المعلمات في سبع سنابل ← الميزان.
    لتخفيف القراءات (حد Firebase المجاني 50 ألف قراءة يوميًا): تُحفظ نسخة مما جُلب في ورقة «مخزن سبع سنابل»،
