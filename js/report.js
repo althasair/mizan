@@ -332,6 +332,9 @@ function buildReport(ctx) {
     const dateTxt = d0 => d0 ? ` (${dm(d0)})` : '';
     // الزيارات التبادلية التي سجّلتها معلمات القسم
     const PVt = mineD('TPV'); pvT = PVt.length;
+    // التنمية الذاتية: الزيارات التبادلية التي اختارتها المعلمات بمبادرة شخصية لتطوير أنفسهن
+    { const SP = PVt.filter(r => /ذاتي/.test(String(r.d.why || ''))); if (SP.length) { const nS = uniq(SP.map(r => r.d.t)).length;
+      add('pd_self', `وسجّلت (${nS}) ${nS === 1 ? 'معلمة' : 'من معلمات القسم'} تنميتهن الذاتية بمبادرة شخصية من خلال (${SP.length}) ${SP.length === 1 ? 'زيارة تبادلية' : 'من الزيارات التبادلية'} لزميلاتهن: ` + uniq(SP.map(r => r.d.t)).map(t => { const L = SP.filter(r => r.d.t === t); return `أ. ${t} (${L.length})`; }).join('، ') + '.'); } }
     if (PVt.length && !Rp('PV').length) { const nT = uniq(PVt.map(r => r.d.t)).length;
       T.ov_peer = `نفّذت معلمات القسم (${PVt.length}) من الزيارات التبادلية خلال الفترة، بمشاركة (${nT}) ${nT === 1 ? 'معلمة' : 'معلمات'}، وفق التفصيل الآتي:`; }
     // تُعرض في جدول داخل خانة «الزملاء (الزيارات التبادلية)»
