@@ -480,6 +480,19 @@ async function C_report(el, deptArg) {
 }
 function upsertRep(r) { const i = S.reports.findIndex(x => x.dept === r.dept && x.period === r.period); if (i >= 0) S.reports[i] = r; else S.reports.push(r); }
 /* جدول الزيارات التبادلية داخل خانة التقرير */
+/* تنسيق خانات التقرير: النص الطويل المتصل يُعرض جملةً تمهيدية ثم نقاطاً (★) بدل الأسطر المتداخلة */
+function fmtCell(t) {
+  t = String(t == null ? '' : t); if (!t.trim()) return '';
+  const parts = t.split(/(?<=\.)(?<!(?:^|[\s(«،ول])[أد]\.)\s+(?=[؀-ۿ«(])/);
+  return parts.map(p => {
+    const semi = p.split(/؛\s*/).map(x => x.trim()).filter(Boolean);
+    if (semi.length < 2) return `<p>${esc(p)}</p>`;
+    let head = '', first = semi[0]; const c = first.indexOf(': ');
+    if (c > 0 && c < 260) { head = first.slice(0, c + 1); first = first.slice(c + 2); }
+    const items = [first, ...semi.slice(1)].map(x => x.replace(/^و(?=أ\.|تم|تمت|تقديم|حضرت|شارك|سجّل|عقد|نفّذ)/, '').replace(/[.]$/, '').trim()).filter(Boolean);
+    return (head ? `<p class="clh">${esc(head)}</p>` : '') + `<ul class="cl">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  }).join('');
+}
 function tLines(o) { return (o.head ? `<div class="tlh">${esc(o.head)}</div>` : '') + o.lines.map(l => `<div class="tl">${l.st === 0 ? '• ' : `<span class="tls">${'★'.repeat(l.st)}</span>`}${esc(l.tx)}</div>`).join(''); }
 /* مؤشرات النتائج المختصرة من قراءة القسم المعتمدة في سبع سنابل */
 function resTbl(o) { const LV = { 10: 'العاشر', 11: 'الحادي عشر', 12: 'الثاني عشر' }; const L = o.res.slice().sort((a, b) => (+a.l - +b.l) || String(a.sub).localeCompare(String(b.sub), 'ar')); const one = new Set(L.map(r => r.sub)).size === 1;
@@ -516,7 +529,7 @@ function paperHTML(R, rp, sig, csig) {
         if (first) { h += `<td class="m" rowspan="${total}"${sub === null ? ' colspan="2"' : ''}>${esc(main)}</td>`; first = false; }
         if (i === 0 && sub !== null) h += `<td class="s${small ? ' small' : ''}" rowspan="${texts.length}">${esc(sub)}</td>`;
         const emp = typeof t === 'string' && (!t.trim() || /^(لم |لا توجد|لا )/.test(t.trim()));
-        h += `<td class="x${emp ? ' emp' : ''}">${t && t.lines ? tLines(t) : t && t.peer ? peerTbl(t.peer) : t && t.res ? resTbl(t) : esc(t)}</td></tr>`;
+        h += `<td class="x${emp ? ' emp' : ''}">${t && t.lines ? tLines(t) : t && t.peer ? peerTbl(t.peer) : t && t.res ? resTbl(t) : fmtCell(t)}</td></tr>`;
       });
     });
     return h;

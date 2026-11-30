@@ -579,3 +579,10 @@ body.ro .topbar h1::after{content:' · اطلاع فقط';font-size:13px;color:v
 .vc-d label.on{background:var(--maroon);border-color:var(--maroon);color:#fff}.vc-d label.on small{color:#F3DDE3}
 .vc-co,.vc-n{font-style:normal;font-size:10.5px;border-radius:10px;padding:0 6px;background:#FFF3D6;color:#7A5A12}
 .vc-one{background:#F7EEF1;border-right:4px solid var(--maroon);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+
+/* خانات التقرير على شكل نقاط */
+.rep td.x p.clh{margin:0 0 3px;font-weight:600}
+.rep td.x ul.cl{list-style:none;margin:0 0 6px;padding:0}
+.rep td.x ul.cl li{position:relative;padding-inline-start:18px;margin:0 0 3px;line-height:1.75;text-align:justify;text-align-last:right}
+.rep td.x ul.cl li::before{content:'★';position:absolute;inset-inline-start:0;top:0;color:#B8903A;font-size:.85em}
+@media print{.rep td.x ul.cl li{margin-bottom:1px;line-height:1.55}}
