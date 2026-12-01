@@ -267,7 +267,6 @@ function bindAdminRep(rp, dept, p) {
 }
 
 /* ------------------------------------------------------------------ حسابات المنسقات */
-const ACC_PIN = '1111111111111111';
 function A_accounts(el) {
   let ok = false; try { ok = sessionStorage.getItem('mzAccOk') === '1'; } catch (e) { ok = !!S.accOk; }
   if (!ok && !S.accOk) return accLock(el);
@@ -276,10 +275,14 @@ function A_accounts(el) {
 function accLock(el) {
   setTitle('الحسابات والأرقام السرية');
   el.innerHTML = `<div class="card" style="max-width:420px;margin:40px auto;text-align:center"><div style="font-size:34px">🔒</div><h2 style="justify-content:center">صفحة محمية</h2>
-  <div style="font-size:13px;color:var(--muted);margin-bottom:12px">أدخلي الرقم السري لعرض الحسابات والأرقام السرية</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:12px">أدخلي رقمكِ السري (رقم دخولكِ إلى الميزان) لعرض الحسابات والأرقام السرية</div>
   <input id="accP" type="password" inputmode="numeric" dir="ltr" autocomplete="off" style="width:100%;text-align:center;font-size:18px;letter-spacing:3px;padding:10px;border:1px solid var(--line);border-radius:10px">
   <div id="accE" style="color:#b42318;font-size:12.5px;min-height:18px;margin-top:6px"></div><button class="btn" id="accB" style="width:100%">دخول</button></div>`;
-  const go = () => { if ($('#accP').value.trim() === ACC_PIN) { S.accOk = true; try { sessionStorage.setItem('mzAccOk', '1'); } catch (e) {} show(); } else { $('#accE').textContent = 'الرقم السري غير صحيح'; $('#accP').value = ''; $('#accP').focus(); } };
+  /* الصفحة تُفتح برقم النائبة السري نفسه، ويتحقق منه الخادم (لا رقم ثابت مكتوب في الكود) */
+  const go = async () => { const v = $('#accP').value.trim(); if (!v) return; $('#accB').disabled = true; $('#accE').textContent = '';
+    try { await API.call('pinList', { pin: v }); S.accOk = true; try { sessionStorage.setItem('mzAccOk', '1'); } catch (e) {} show(); }
+    catch (e) { $('#accE').textContent = 'الرقم السري غير صحيح'; $('#accP').value = ''; $('#accP').focus(); }
+    finally { const b = $('#accB'); if (b) b.disabled = false; } };
   $('#accB').onclick = go; $('#accP').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#accP') && $('#accP').focus(), 50);
 }
 function A_accounts_(el) {
