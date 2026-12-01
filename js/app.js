@@ -212,8 +212,8 @@ function renderApp() {
 function bindNav() { $$('#nav a.it').forEach(a => a.onclick = () => { S.view = a.dataset.v; S.edit = null; S.vpv = null; S.fopen = null; S.cvv = null; $('#side').classList.remove('open'); refresh(); }); }
 function refresh() { $('#nav').innerHTML = navHTML(); bindNav(); show(); window.scrollTo(0, 0); }
 function show() {
-  const v = S.view, el = $('#view');
   if (typeof mzClosed === 'function' && mzClosed()) { mzCloseScreen(); return; }
+  const v = S.view, el = $('#view');
   const map = { a_dstore: A_dstore, c_mycf: C_mycf, home: isAdmin() ? A_home : C_home, report: C_report, stats: C_stats, a_compare: A_compare, a_boards: A_boards, a_reports: A_reports, a_visits: A_visits, a_supv: A_supv, a_vcert: A_vcert, a_accounts: A_accounts, a_vpvisit: A_vpvisit, p_visit: P_visit, p_plan: P_plan, a_dash: A_dash, a_cfiles: A_cfiles, a_afiles: A_afiles, a_tacts: A_tacts, t_prq: T_prq, a_prq: A_prq, c_tcert: C_tcert, a_certs: A_certs, c_dlog: C_dlog, n_act: N_act, t_xcmp: T_xcmp, t_ini: T_ini, t_act: T_act, c_visit: C_visit, t_pv: T_pv, t_ws: T_ws, t_pa: T_pa, t_ach: T_ach, t_lr: T_lr, t_ds: T_ds, t_tas: T_tas, a_cvisits: A_cvisits, a_subs: A_subs, a_anrep: A_anrep, t_rep: T_rep, c_trep: C_trep, a_trep: A_trep, a_myws: A_myws, a_vplan: A_vplan };
   try {
     if (typeof isSec === 'function' && isSec()) return S_prq(el);
