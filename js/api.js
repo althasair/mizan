@@ -4,6 +4,9 @@
 const API = {
   live: () => !!(window.MIZAN && MIZAN.API),
   async call(action, payload = {}) {
+    /* الأرقام السرية: تحويل الأرقام العربية/الفارسية (٣٣٦…) إلى أرقام إنجليزية وحذف المسافات، فلوحة مفاتيح الجوال العربية لا تُفشل الدخول */
+    const dg = v => String(v).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776).replace(/\s+/g, '');
+    if (payload && typeof payload === 'object') ['pin', 'newPin'].forEach(k => { if (payload[k] != null) payload[k] = dg(payload[k]); });
     if (!API.live()) return DEMO.call(action, payload);
     const body = JSON.stringify(Object.assign({ action, token: S.token }, payload));
     let res;
