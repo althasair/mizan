@@ -2,13 +2,14 @@
    ما عدا حسابات الإدارة (النائب الأكاديمي ومديرة المدرسة). لإعادة الفتح: on: false */
 const MZ_CLOSE = { on: true, at: '2026-11-30T14:00:00+03:00' };
 /* المفتوح أثناء الإغلاق: الاستئذان فقط (طلبات المعلمة، واعتماد المنسقة لأذونات قسمها) */
-const MZ_OPEN = { teacher: 't_prq', coord: 'a_prq' };
+const MZ_OPEN = { teacher: ['t_prq'], coord: ['a_prq', 't_prq'] };
 function mzShut() { return MZ_CLOSE.on && Date.now() >= Date.parse(MZ_CLOSE.at) && !!(S && S.user) && !isAdmin(); }
-function mzPrqView() { const r = S.user && S.user.role; return MZ_OPEN[r] || ((typeof isAct === 'function' && isAct()) ? 't_prq' : ''); }
+function mzPrqViews() { const r = S.user && S.user.role; return MZ_OPEN[r] || ((typeof isAct === 'function' && isAct()) ? ['t_prq'] : []); }
+function mzPrqView() { return mzPrqViews()[0] || ''; }
 /* يُعيد التوجيه إلى الاستئذان إن كان متاحاً لهذا الحساب، وإلا تظهر رسالة الإغلاق */
 function mzClosed() {
   if (!mzShut()) return false; if (typeof isSec === 'function' && isSec()) return false; const pv = mzPrqView();
-  if (pv) { if (S.view !== pv) S.view = pv; setTimeout(mzPrqNote, 0); return false; }
+  if (pv) { if (!mzPrqViews().includes(S.view)) S.view = pv; setTimeout(mzPrqNote, 0); return false; }
   return true;
 }
 function mzPrqNote() { const v = document.getElementById('view'); if (!v || document.getElementById('mzPrqNote')) return;
