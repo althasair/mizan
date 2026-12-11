@@ -500,7 +500,7 @@ function fileInner(D, T, r, kind) {
     <tr><td class="k">نوع المتابعة</td><td colspan="3">${d.mode === 'ميدانية' ? '☑' : '☐'} ميدانية &nbsp;&nbsp; ${d.mode === 'عن بعد' ? '☑' : '☐'} عن بعد</td></tr></table>
   <table>${head}${rows}</table>
   ${kind === 'CF' ? `<table><tr><th colspan="2">وصف المقياس</th></tr>${Object.keys(CF_DESC).map(k => `<tr><td class="k" style="width:18%;text-align:center">${cfL(k)}</td><td class="j" style="font-size:9.5px">${CF_DESC[k]}</td></tr>`).join('')}</table>` : ''}
-  ${kind === 'CF' ? `<div class="gen"><div class="h">التوصيات العامة</div><div class="fnote" style="padding:2px 8px">${D.notes.map(n => '* ' + esc(n)).join('<br>')}</div><div class="b" style="font-size:10.5px;line-height:1.5;min-height:0">${esc((d.gen || '').replace(/\n\s*\n/g, '\n'))}</div></div>` : `<div class="gen"><div class="h">التوصيات العامة</div><div class="b">${esc(d.gen || '')}</div></div>`}
+  ${kind === 'CF' ? `<div class="gen"><div class="h">التوصيات العامة</div><div class="b" style="font-size:10.5px;line-height:1.5;min-height:0">${esc((d.gen || '').replace(/\n\s*\n/g, '\n'))}</div></div>` : `<div class="gen"><div class="h">التوصيات العامة</div><div class="b">${esc(d.gen || '')}</div></div>`}
   <div class="fnote">تنويه: يستخدم هذا النموذج من قبل نائب المدير للشؤون الأكاديمية بصورة فصلية.</div>
   <table class="sg"${kind === 'CF' ? ' style="margin-top:1mm"' : ''}><tr>${kind === 'CF' ? sigs.replace(/<td>/g, '<td style="height:22mm">').replace(/<td><\/td>/g, '<td style="height:22mm"></td>') : sigs}</tr></table>`;
 }
