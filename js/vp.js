@@ -489,7 +489,7 @@ function fileInner(D, T, r, kind) {
   const d = r.d; const SC = FORMS.scaleF;
   const rows = D.rows.map((x, i) => { const v = d.ev[i] || ''; const nt = kind === 'AF' || ['مستكمل جزئياً', 'غير مستكمل'].includes(v) ? (d.nt[i] || '') : '';
     return `<tr>${kind === 'CF' ? (x.first ? `<td class="dm" rowspan="${x.span}">${x.di + 1}.</td><td class="dm" rowspan="${x.span}">${esc(x.dom)}</td><td rowspan="${x.span}" class="j" style="font-size:9.5px">${esc(x.ind)}</td>` : '') : (i === 0 ? `<td class="dm" rowspan="${D.rows.length}">${esc(D.role)}</td>` : '') + `<td style="text-align:center;width:5%">${x.n}</td>`}
-      <td style="font-size:10px" class="j">${esc(kind === 'CF' && d.evx && d.evx[i] ? d.evx[i] : x.e)}</td><td style="text-align:center;font-weight:bold;width:13%">${esc(kind === 'CF' ? cfL(v) : v)}</td>${kind === 'CF' ? '' : `<td class="j" style="font-size:9.5px;width:30%">${esc(nt)}</td>`}</tr>`; }).join('');
+      <td style="font-size:${kind === 'CF' ? '9.5px;line-height:1.45' : '10px'}" class="j">${esc(kind === 'CF' && d.evx && d.evx[i] ? d.evx[i] : x.e)}</td><td style="text-align:center;font-weight:bold;width:13%">${esc(kind === 'CF' ? cfL(v) : v)}</td>${kind === 'CF' ? '' : `<td class="j" style="font-size:9.5px;width:30%">${esc(nt)}</td>`}</tr>`; }).join('');
   const head = kind === 'CF' ? '<tr><th>م</th><th>المجال</th><th>المؤشرات</th><th>الأدلة</th><th>المتابعة</th></tr>' : '<tr><th>المسمى المستهدف</th><th>الرقم</th><th>المهام الأكاديمية</th><th>متابعة تنفيذ المهام</th><th>الملاحظات والتوصيات</th></tr>';
   const sigs = kind === 'CF' ? `<td></td><td></td><td>النائبة الأكاديمية<br><span class="vpn">أ. ${VP_NAME}{{SIG}}</span></td>` : [...D.sig.filter(x => x !== 'نائب المدير للشؤون الأكاديمية'), ...D.sig.filter(x => x === 'نائب المدير للشؤون الأكاديمية')].map(s => s === 'نائب المدير للشؤون الأكاديمية' ? `<td>النائبة الأكاديمية<br><span class="vpn">أ. ${VP_NAME}{{SIG}}</span></td>` : s === D.sig[0] ? `<td>${s}<br>أ. ${esc(T.name)}${kind === 'CF' ? '{{CSIG}}' : ''}</td>` : `<td>${s}</td>`).join('');
   return `<h1>${esc(D.title)}</h1><div class="sub">${esc(d.sem)} · <bdi dir="ltr">${REF.YEAR || ''}</bdi></div>
@@ -500,9 +500,9 @@ function fileInner(D, T, r, kind) {
     <tr><td class="k">نوع المتابعة</td><td colspan="3">${d.mode === 'ميدانية' ? '☑' : '☐'} ميدانية &nbsp;&nbsp; ${d.mode === 'عن بعد' ? '☑' : '☐'} عن بعد</td></tr></table>
   <table>${head}${rows}</table>
   ${kind === 'CF' ? `<table><tr><th colspan="2">وصف المقياس</th></tr>${Object.keys(CF_DESC).map(k => `<tr><td class="k" style="width:18%;text-align:center">${cfL(k)}</td><td class="j" style="font-size:9.5px">${CF_DESC[k]}</td></tr>`).join('')}</table>` : ''}
-  ${kind === 'CF' ? `<div class="gen"><div class="h">التوصيات العامة</div><div class="fnote" style="padding:2px 8px">${D.notes.map(n => '* ' + esc(n)).join('<br>')}</div><div class="b">${esc(d.gen || '')}</div></div>` : `<div class="gen"><div class="h">التوصيات العامة</div><div class="b">${esc(d.gen || '')}</div></div>`}
+  ${kind === 'CF' ? `<div class="gen"><div class="h">التوصيات العامة</div><div class="fnote" style="padding:2px 8px">${D.notes.map(n => '* ' + esc(n)).join('<br>')}</div><div class="b" style="font-size:10.5px;line-height:1.5;min-height:0">${esc((d.gen || '').replace(/\n\s*\n/g, '\n'))}</div></div>` : `<div class="gen"><div class="h">التوصيات العامة</div><div class="b">${esc(d.gen || '')}</div></div>`}
   <div class="fnote">تنويه: يستخدم هذا النموذج من قبل نائب المدير للشؤون الأكاديمية بصورة فصلية.</div>
-  <table class="sg"><tr>${sigs}</tr></table>`;
+  <table class="sg"${kind === 'CF' ? ' style="margin-top:1mm"' : ''}><tr>${kind === 'CF' ? sigs.replace(/<td>/g, '<td style="height:22mm">').replace(/<td><\/td>/g, '<td style="height:22mm"></td>') : sigs}</tr></table>`;
 }
 async function withCSig(inner, T, kind) {
   if (kind !== 'CF' || !inner.includes('{{CSIG}}')) return inner.replace(/\{\{CSIG\}\}/g, '');
